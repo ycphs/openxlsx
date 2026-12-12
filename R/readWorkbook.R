@@ -26,9 +26,26 @@
 #' @param fillMergedCells If TRUE, the value in a merged cell is given to all cells within the merge.
 #' @param skipEmptyCols If `TRUE`, empty columns are skipped.
 #' @seealso [getNamedRegions()]
-#' @details Formulae written using writeFormula to a Workbook object will not get picked up by read.xlsx().
-#' This is because only the formula is written and left to be evaluated when the file is opened in Excel.
-#' Opening, saving and closing the file with Excel will resolve this.
+#' @details
+#' `read.xlsx()` reads stored formula results from the workbook without
+#' recalculating them. [writeFormula()] writes the formula expression without a
+#' stored result. To populate missing results or refresh stale ones, recalculate
+#' the workbook in spreadsheet software and save it before importing it again.
+#'
+#' For example, download the
+#' [inventory workbook with stale formula results](https://spreadsheettoapp.ai/examples/inventory-stale-formula-cache.xlsx).
+#' Cell F8 contains 9, which is greater than the reorder point of 8 in G8.
+#' Yet the status in J8 and quantity in K8 still contain the previous results,
+#' `"Reorder"` and `20`. After recalculation and saving, the same import
+#' returns `"OK"` and `0`.
+#'
+#' ```r
+#' inventory <- read.xlsx(
+#'   "inventory-stale-formula-cache.xlsx", sheet = "Inventory",
+#'   colNames = FALSE, skipEmptyRows = FALSE, skipEmptyCols = FALSE
+#' )
+#' inventory[8, c(6, 7, 10, 11)]
+#' ```
 #' @author Alexander Walker
 #' @return data.frame
 #' @export
