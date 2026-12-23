@@ -171,7 +171,9 @@ loadWorkbook <- function(file, xlsxFile = NULL, isUnzipped = FALSE, na.convert =
     sheetrId <- unlist(getRId(sheets))
     sheetId <- unlist(regmatches(sheets, gregexpr('(?<=sheetId=")[0-9]+', sheets, perl = TRUE)))
     sheetNames <- unlist(regmatches(sheets, gregexpr('(?<=name=")[^"]+', sheets, perl = TRUE)))
-    sheetNames <- replaceXMLEntities(sheetNames)
+    ## wb$sheet_names holds XML-escaped names (as addWorksheet() does), so
+    ## normalise the names read from workbook.xml to their escaped form
+    sheetNames <- replaceIllegalCharacters(replaceXMLEntities(sheetNames))
 
 
     is_chart_sheet <- sheetrId %in% chartSheetRIds

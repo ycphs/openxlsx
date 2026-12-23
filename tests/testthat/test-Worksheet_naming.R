@@ -44,3 +44,28 @@ test_that("Worksheet names", {
   expect_equal(sheetname,names(wb))
   expect_equal("test &quot;A&quot;",wb$sheet_names)
 })
+
+test_that("Special characters in sheet names survive loadWorkbook() (#544)", {
+  sheet_names <- c("A & B < D > D", 'test "A"', "it's", "Data >>", "Größe & Co")
+
+  wb <- createWorkbook()
+  for (i in seq_along(sheet_names)) {
+    addWorksheet(wb, sheet_names[i])
+    writeData(wb, sheet = i, x = data.frame(x = i))
+  }
+  tf <- temp_xlsx()
+  saveWorkbook(wb, tf, overwrite = TRUE)
+
+  wb2 <- loadWorkbook(tf)
+  expect_equal(wb2$sheet_names, wb$sheet_names)
+  expect_equal(names(wb2), sheet_names)
+
+  tf2 <- temp_xlsx()
+  saveWorkbook(wb2, tf2, overwrite = TRUE)
+  expect_equal(getSheetNames(tf2), sheet_names)
+  for (i in seq_along(sheet_names)) {
+    expect_equal(read.xlsx(tf2, sheet = sheet_names[i])$x, i)
+  }
+
+  unlink(c(tf, tf2))
+})
